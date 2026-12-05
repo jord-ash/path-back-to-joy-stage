@@ -362,7 +362,7 @@
     return s+nightFrame(w,h,true); }
   function F_path(w,h,el){ var R=rng(72), a=anchors(el), s='';
     // light blue → light green → light yellow, all about equally light, blending gradually stanza to stanza
-    var sky=[[0,'#d3dbe7'],[a[0].mid,'#d6dde8'],[a[1].mid,'#d8e2cf'],[a[2].mid,'#e8dfc5'],[a[3].mid,'#ede4cd'],[h,'#f2ece0']];
+    var sky=[[0,'#d3dbe7'],[a[0].mid,'#d6dde8'],[a[1].mid,'#d8e2cf'],[a[2].mid,'#e8dfc5'],[a[3].top,'#ecdfc0'],[a[3].mid,'#f1dfae'],[a[3].bot,'#f3e1b0'],[h,'#f4e6c0']];
     var st=[[0,'#a9b5ca'],[a[0].mid,'#a7b4c8'],[a[1].mid,'#a9bb9c'],[a[2].mid,'#d4b984'],[h,'#d2a965']];
     var box=el.getBoundingClientRect(), holes=[], maxR=w/2;
     el.parentNode.querySelectorAll('.verse-text p').forEach(function(p){ var r=document.createRange(); r.selectNodeContents(p);
@@ -373,7 +373,7 @@
     // the trail leaves the window near the centre, sweeps out to the right of the words, runs down that side, and swings back in at the end
     var margin=w-maxR, rmax=Math.max(30,Math.min(70,margin*0.55+20)), xr=Math.min(w-rmax*0.55, maxR+rmax+14);
     function ease(u){ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }
-    var cx=function(t){ var out=ease(t/0.3), back=ease((t-0.78)/0.22); return w/2+(xr-w/2)*(out-back*0.55); };
+    var cx=function(t){ var out=0.62+0.38*ease(t/0.2), back=ease((t-0.78)/0.22); return w/2+(xr-w/2)*(out-back*0.55); };
     var stones='', glow='';
     for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), k=0.75+0.25*t, rx=rmax*k, ry=rx*0.42, step=ry*2+46;
       var x=cx(t)+(i%2?-1:1)*rx*0.18, pts=[], m=9;
