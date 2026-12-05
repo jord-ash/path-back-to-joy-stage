@@ -361,9 +361,14 @@
     s+=rain(R,w,h,Math.round(w*h/3000),'#e3e9f5',.28,22,50,.16,1.1)+rivulets(R,w,h,7,.35)+'</g>';
     return s+nightFrame(w,h,true); }
   function F_path(w,h,el){ var R=rng(72), a=anchors(el), s='';
-    var sky=[[0,'#2d3954'],[a[0].mid,'#363f5c'],[a[1].mid,'#6e6f88'],[a[2].mid,'#d8c3a8'],[a[3].mid,'#f3e6cb'],[h,'#f7f2e6']];
-    var st=[[0,'#3a4563'],[a[0].bot,'#4a5472'],[a[1].mid,'#8b8698'],[a[2].mid,'#e2c48e'],[h,'#d99b40']];
-    s+='<defs>'+grad('sky',h,sky)+grad('st',h,st)+'<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter></defs>';
+    var gap=(a[1].bot+a[2].top)/2;
+    var sky=[[0,'#323d58'],[a[0].mid,'#38425e'],[a[1].bot,'#4a5170'],[gap-48,'#565c7a'],[gap,'#8a8794'],[gap+48,'#c9bcae'],[a[2].mid,'#d7cbbb'],[a[3].mid,'#e9e0ce'],[h,'#f2ece0']];
+    var st=[[0,'#3d4864'],[a[0].bot,'#4b5571'],[a[1].bot,'#5e6480'],[gap+48,'#c8b48f'],[h,'#d2ac6c']];
+    var box=el.getBoundingClientRect(), holes=[];
+    el.parentNode.querySelectorAll('.verse-text p').forEach(function(p){ var r=document.createRange(); r.selectNodeContents(p);
+      Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2) holes.push('<rect x="'+f(c.left-box.left-10)+'" y="'+f(c.top-box.top-2)+'" width="'+f(c.width+20)+'" height="'+f(c.height+4)+'"/>'); }); });
+    s+='<defs>'+grad('sky',h,sky)+grad('st',h,st)+'<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter><filter id="mk2"><feGaussianBlur stdDeviation="6"/></filter>'+
+      '<mask id="pw" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="#fff"/><g fill="#000" filter="url(#mk2)">'+holes.join('')+'</g></mask></defs>';
     s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
     var cx=function(t){return w/2+Math.min(w*0.22,150)*Math.sin(t*Math.PI*2.2+0.4);}, stones='', glow='';
     for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), rx=(5+t*9)*1.25*4, ry=(2.6+t*4.2)*0.85*4, x=cx(t)+(i%2?-1:1)*(10+t*16);
@@ -371,9 +376,9 @@
       var d='M'+f((pts[0][0]+pts[m-1][0])/2)+','+f((pts[0][1]+pts[m-1][1])/2);
       for (var q=0;q<m;q++){ var p=pts[q], n=pts[(q+1)%m]; d+=' Q'+f(p[0])+','+f(p[1])+' '+f((p[0]+n[0])/2)+','+f((p[1]+n[1])/2); }
       stones+='<path d="'+d+' Z" transform="rotate('+f((R()-.5)*14)+' '+f(x)+' '+f(y)+')"/>';
-      if (t>0.4) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.35)+'" ry="'+f(ry*1.6)+'" opacity="'+f(Math.min(1,(t-0.4)*1.3))+'"/>';
+      if (t>0.4) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.35)+'" ry="'+f(ry*1.6)+'" opacity="'+f(Math.min(1,(t-0.4)*1.3)*0.45)+'"/>';
       y+=ry*2+16+t*10; }
-    s+='<g fill="#ffe7a8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".9">'+stones+'</g>';
+    s+='<g mask="url(#pw)"><g fill="#f3e2b8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".8">'+stones+'</g></g>';
     return s; }
 
   var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path],c1:[C1_win,C1_path],c2:[C2_win,C2_path],c3:[C3_win,C3_path],f:[F_win,F_path]};
