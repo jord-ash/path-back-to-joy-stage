@@ -361,25 +361,29 @@
     s+=rain(R,w,h,Math.round(w*h/3000),'#e3e9f5',.28,22,50,.16,1.1)+rivulets(R,w,h,7,.35)+'</g>';
     return s+nightFrame(w,h,true); }
   function F_path(w,h,el){ var R=rng(72), a=anchors(el), s='';
-    var gap=(a[1].bot+a[2].top)/2;
-    var sky=[[0,'#323d58'],[a[0].mid,'#38425e'],[a[0].bot,'#3e4962'],[a[1].top,'#4b5a68'],[a[1].mid,'#56696c'],[a[1].bot,'#5c706e'],[gap-48,'#64776f'],[gap,'#9a9d8a'],[gap+48,'#c9bcae'],[a[2].mid,'#d7cbbb'],[a[3].mid,'#e9e0ce'],[h,'#f2ece0']];
-    var st=[[0,'#7a86a2'],[a[0].bot,'#8a96ac'],[a[1].mid,'#9aaba4'],[a[1].bot,'#a6b5a6'],[gap+48,'#c8b48f'],[h,'#d2ac6c']];
-    var box=el.getBoundingClientRect(), holes=[];
+    // light blue → light green → light yellow, all about equally light, blending gradually stanza to stanza
+    var sky=[[0,'#d3dbe7'],[a[0].mid,'#d6dde8'],[a[1].mid,'#d8e2cf'],[a[2].mid,'#e8dfc5'],[a[3].mid,'#ede4cd'],[h,'#f2ece0']];
+    var st=[[0,'#a9b5ca'],[a[0].mid,'#a7b4c8'],[a[1].mid,'#a9bb9c'],[a[2].mid,'#d4b984'],[h,'#d2a965']];
+    var box=el.getBoundingClientRect(), holes=[], maxR=w/2;
     el.parentNode.querySelectorAll('.verse-text p').forEach(function(p){ var r=document.createRange(); r.selectNodeContents(p);
-      Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2) holes.push('<rect x="'+f(c.left-box.left-10)+'" y="'+f(c.top-box.top-2)+'" width="'+f(c.width+20)+'" height="'+f(c.height+4)+'"/>'); }); });
+      Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2){ holes.push('<rect x="'+f(c.left-box.left-10)+'" y="'+f(c.top-box.top-2)+'" width="'+f(c.width+20)+'" height="'+f(c.height+4)+'"/>'); maxR=Math.max(maxR,c.right-box.left); } }); });
     s+='<defs>'+grad('sky',h,sky)+grad('st',h,st)+'<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter><filter id="mk2"><feGaussianBlur stdDeviation="6"/></filter>'+
       '<mask id="pw" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="#fff"/><g fill="#000" filter="url(#mk2)">'+holes.join('')+'</g></mask></defs>';
     s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
-    var cx=function(t){return w/2+Math.min(w*0.22,150)*Math.sin(t*Math.PI*2.2+0.4);}, stones='', glow='';
-    for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), ry0=(2.6+t*4.2)*0.85*4, step=ry0*2+16+t*10;
-      if (i%2){ y+=step; continue; } // every other stone removed
-      var rx=Math.min((5+t*9)*1.25*4,w*0.2)*1.3, ry=ry0*1.3, x=cx(t)+((i/2)%2?-1:1)*(10+t*16); var pts=[], m=9; for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+(R()-.5)*0.3; pts.push([x+Math.cos(an)*rx*(0.84+R()*0.2), y+Math.sin(an)*ry*(0.84+R()*0.2)]); }
+    // the trail leaves the window near the centre, sweeps out to the right of the words, runs down that side, and swings back in at the end
+    var margin=w-maxR, rmax=Math.max(30,Math.min(70,margin*0.55+20)), xr=Math.min(w-rmax*0.55, maxR+rmax+14);
+    function ease(u){ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }
+    var cx=function(t){ var out=ease(t/0.3), back=ease((t-0.78)/0.22); return w/2+(xr-w/2)*(out-back*0.55); };
+    var stones='', glow='';
+    for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), k=0.75+0.25*t, rx=rmax*k, ry=rx*0.42, step=ry*2+46;
+      var x=cx(t)+(i%2?-1:1)*rx*0.18, pts=[], m=9;
+      for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+(R()-.5)*0.3; pts.push([x+Math.cos(an)*rx*(0.84+R()*0.2), y+Math.sin(an)*ry*(0.84+R()*0.2)]); }
       var d='M'+f((pts[0][0]+pts[m-1][0])/2)+','+f((pts[0][1]+pts[m-1][1])/2);
       for (var q=0;q<m;q++){ var p=pts[q], n=pts[(q+1)%m]; d+=' Q'+f(p[0])+','+f(p[1])+' '+f((p[0]+n[0])/2)+','+f((p[1]+n[1])/2); }
       stones+='<path d="'+d+' Z" transform="rotate('+f((R()-.5)*14)+' '+f(x)+' '+f(y)+')"/>';
       if (t>0.4) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.35)+'" ry="'+f(ry*1.6)+'" opacity="'+f(Math.min(1,(t-0.4)*1.3)*0.45)+'"/>';
       y+=step; }
-    s+='<g mask="url(#pw)"><g fill="#f3e2b8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".8">'+stones+'</g></g>';
+    s+='<g mask="url(#pw)"><g fill="#f6e4b2" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".85">'+stones+'</g></g>';
     return s; }
 
   var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path],c1:[C1_win,C1_path],c2:[C2_win,C2_path],c3:[C3_win,C3_path],f:[F_win,F_path]};

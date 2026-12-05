@@ -34,3 +34,7 @@ body{overflow-x:hidden}
 [data-opt=f] .win .note{color:#aab4c8}
 [data-opt=f] .win .ref{color:#e2b56a;border-color:#e2b56a}
 @media (min-width:800px){ [data-opt^=c] .verses .scene,[data-opt=f] .verses .scene{-webkit-mask-image:none;mask-image:none} }
+/* F: the prayer section is light throughout, so all four stanzas use the normal dark ink */
+[data-opt=f] .verse[data-n] .verse-text p{color:var(--ink)}
+[data-opt=f] .verse[data-n] .verse-toggle-label{color:var(--ash)}
+@media (min-width:800px){ [data-opt=f] .verses .scene{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)} }
