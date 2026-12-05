@@ -801,8 +801,11 @@
   }
 
   function textHoles(el){ var box=el.getBoundingClientRect(), out=[];
-    el.parentNode.querySelectorAll('.stanza p').forEach(function(p){ var r=document.createRange(); r.selectNodeContents(p);
-      Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2) out.push([c.left-box.left,c.top-box.top,c.width,c.height]); }); });
+    // measure only the visible words: skip the hidden scripture pop-ups that live inside the text
+    el.parentNode.querySelectorAll('.stanza p').forEach(function(p){
+      var tw=document.createTreeWalker(p, NodeFilter.SHOW_TEXT, {acceptNode:function(n){ return (n.parentNode.closest && n.parentNode.closest('.tooltip')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }}), n;
+      while ((n=tw.nextNode())){ if (!n.nodeValue.trim()) continue; var r=document.createRange(); r.selectNodeContents(n);
+        Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2) out.push([c.left-box.left,c.top-box.top,c.width,c.height]); }); } });
     return out; }
 
   function anchors(el){ var box=el.getBoundingClientRect();
