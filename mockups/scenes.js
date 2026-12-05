@@ -320,7 +320,63 @@
     s+='<g fill="#ffe7a8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".9">'+stones+'</g>';
     return s; }
 
-  var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path],c1:[C1_win,C1_path],c2:[C2_win,C2_path],c3:[C3_win,C3_path]};
+  /* ================= F · C1's window (backyard, rain kept off the words) + C3's path (big glowing stones) ================= */
+  // rectangles around every line of text in the window, so rain can be masked out there
+  function textHoles(el){ var box=el.getBoundingClientRect(), out=[];
+    el.parentNode.querySelectorAll('.stanza p').forEach(function(p){ var r=document.createRange(); r.selectNodeContents(p);
+      Array.prototype.forEach.call(r.getClientRects(),function(c){ if (c.width>2) out.push([c.left-box.left,c.top-box.top,c.width,c.height]); }); });
+    return out; }
+  function backyard(R,w,h){
+    var s='<g filter="url(#b1)">', hz=h*0.70;
+    // neighbour's roofline beyond the fence, one warm window
+    var nx=w*0.08, nw=Math.min(w*0.42,260);
+    s+='<path d="M'+f(nx)+','+f(hz-h*0.06)+' L'+f(nx+nw*0.5)+','+f(hz-h*0.06-nw*0.28)+' L'+f(nx+nw)+','+f(hz-h*0.06)+' Z" fill="#161c2a"/>';
+    s+='<rect x="'+f(nx+nw*0.08)+'" y="'+f(hz-h*0.06)+'" width="'+f(nw*0.84)+'" height="'+f(h*0.06+4)+'" fill="#161c2a"/>';
+    s+='<rect x="'+f(nx+nw*0.6)+'" y="'+f(hz-h*0.06-nw*0.1)+'" width="14" height="12" fill="#e2a957" opacity=".55"/>';
+    // tree on the right
+    var tx=w*0.8, tb=hz+6;
+    s+='<rect x="'+f(tx-5)+'" y="'+f(tb-h*0.16)+'" width="10" height="'+f(h*0.16)+'" fill="#121722"/>';
+    var cr=Math.min(w*0.11,70); for (var i=0;i<16;i++){ var an=R()*Math.PI*2, dd=Math.sqrt(R())*cr; s+='<circle cx="'+f(tx+Math.cos(an)*dd*1.1)+'" cy="'+f(tb-h*0.16-cr*0.6+Math.sin(an)*dd*0.9)+'" r="'+f(cr*(0.35+R()*0.25))+'" fill="#151b28"/>'; }
+    // lawn
+    s+='<rect x="0" y="'+f(hz)+'" width="'+w+'" height="'+f(h-hz)+'" fill="url(#lawn)"/>';
+    // picket fence
+    var fy=hz-h*0.045, fh=h*0.06, fs='';
+    fs+='<rect x="0" y="'+f(fy+fh*0.25)+'" width="'+w+'" height="4" fill="#2f3a50"/><rect x="0" y="'+f(fy+fh*0.7)+'" width="'+w+'" height="4" fill="#2f3a50"/>';
+    for (var x=4;x<w;x+=15) fs+='<path d="M'+x+','+f(fy+fh)+' L'+x+','+f(fy+5)+' L'+(x+4)+','+f(fy)+' L'+(x+8)+','+f(fy+5)+' L'+(x+8)+','+f(fy+fh)+' Z" fill="#38445c"/>';
+    s+=fs;
+    // small shed on the left of the lawn
+    var sx=w*0.06, sw=Math.min(w*0.22,120), sy=hz+h*0.02;
+    s+='<path d="M'+f(sx-6)+','+f(sy)+' L'+f(sx+sw/2)+','+f(sy-sw*0.32)+' L'+f(sx+sw+6)+','+f(sy)+' Z" fill="#141a26"/><rect x="'+f(sx)+'" y="'+f(sy)+'" width="'+f(sw)+'" height="'+f(sw*0.55)+'" fill="#1b2231"/>';
+    s+='<rect x="'+f(sx+sw*0.38)+'" y="'+f(sy+sw*0.18)+'" width="'+f(sw*0.24)+'" height="'+f(sw*0.37)+'" fill="#111620"/>';
+    return s+'</g>';
+  }
+  function F_win(w,h,el){ var R=rng(71), s='';
+    s+='<defs><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".65" stop-color="#232d45"/><stop offset="1" stop-color="#2d3954"/></linearGradient>'+
+      '<linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a2c"/><stop offset="1" stop-color="#121a1e"/></linearGradient>'+
+      '<filter id="b1"><feGaussianBlur stdDeviation="1.3"/></filter><filter id="mb"><feGaussianBlur stdDeviation="0 3"/></filter><filter id="mk"><feGaussianBlur stdDeviation="5"/></filter>'+
+      '<mask id="words" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="#fff"/><g fill="#000" filter="url(#mk)">'+
+      textHoles(el).map(function(r){return '<rect x="'+f(r[0]-8)+'" y="'+f(r[1]-3)+'" width="'+f(r[2]+16)+'" height="'+f(r[3]+6)+'"/>';}).join('')+'</g></mask></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#nt)"/>'+backyard(R,w,h);
+    s+='<g mask="url(#words)"><g filter="url(#mb)">'+rain(R,w,h,Math.round(w*h/900),'#c9d3e6',.16,18,46,.16,1)+'</g>';
+    s+=rain(R,w,h,Math.round(w*h/3000),'#e3e9f5',.28,22,50,.16,1.1)+rivulets(R,w,h,7,.35)+'</g>';
+    return s+nightFrame(w,h,true); }
+  function F_path(w,h,el){ var R=rng(72), a=anchors(el), s='';
+    var sky=[[0,'#2d3954'],[a[0].mid,'#363f5c'],[a[1].mid,'#6e6f88'],[a[2].mid,'#d8c3a8'],[a[3].mid,'#f3e6cb'],[h,'#f7f2e6']];
+    var st=[[0,'#3a4563'],[a[0].bot,'#4a5472'],[a[1].mid,'#8b8698'],[a[2].mid,'#e2c48e'],[h,'#d99b40']];
+    s+='<defs>'+grad('sky',h,sky)+grad('st',h,st)+'<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
+    var cx=function(t){return w/2+Math.min(w*0.22,150)*Math.sin(t*Math.PI*2.2+0.4);}, stones='', glow='';
+    for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), rx=(5+t*9)*1.25*4, ry=(2.6+t*4.2)*0.85*4, x=cx(t)+(i%2?-1:1)*(10+t*16);
+      rx=Math.min(rx,w*0.2); var pts=[], m=9; for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+(R()-.5)*0.3; pts.push([x+Math.cos(an)*rx*(0.84+R()*0.2), y+Math.sin(an)*ry*(0.84+R()*0.2)]); }
+      var d='M'+f((pts[0][0]+pts[m-1][0])/2)+','+f((pts[0][1]+pts[m-1][1])/2);
+      for (var q=0;q<m;q++){ var p=pts[q], n=pts[(q+1)%m]; d+=' Q'+f(p[0])+','+f(p[1])+' '+f((p[0]+n[0])/2)+','+f((p[1]+n[1])/2); }
+      stones+='<path d="'+d+' Z" transform="rotate('+f((R()-.5)*14)+' '+f(x)+' '+f(y)+')"/>';
+      if (t>0.4) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.35)+'" ry="'+f(ry*1.6)+'" opacity="'+f(Math.min(1,(t-0.4)*1.3))+'"/>';
+      y+=ry*2+16+t*10; }
+    s+='<g fill="#ffe7a8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".9">'+stones+'</g>';
+    return s; }
+
+  var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path],c1:[C1_win,C1_path],c2:[C2_win,C2_path],c3:[C3_win,C3_path],f:[F_win,F_path]};
 
   function draw(){
     document.querySelectorAll('.scene').forEach(function(el){

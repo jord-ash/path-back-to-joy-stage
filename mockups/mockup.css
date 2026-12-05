@@ -26,7 +26,11 @@ body{overflow-x:hidden}
 [data-opt^=c] .win .ref{color:#e2b56a;border-color:#e2b56a}
 [data-opt=c1] .verse[data-n="1"] .verse-text p,[data-opt=c1] .verse[data-n="2"] .verse-text p,
 [data-opt=c2] .verse[data-n="1"] .verse-text p,[data-opt=c2] .verse[data-n="2"] .verse-text p,
-[data-opt=c3] .verse[data-n="1"] .verse-text p,[data-opt=c3] .verse[data-n="2"] .verse-text p{color:#eef0f5}
+[data-opt=c3] .verse[data-n="1"] .verse-text p,[data-opt=c3] .verse[data-n="2"] .verse-text p,[data-opt=f] .verse[data-n="1"] .verse-text p,[data-opt=f] .verse[data-n="2"] .verse-text p{color:#eef0f5}
 [data-opt=c1] .verse[data-n="1"] .verse-toggle-label,[data-opt=c1] .verse[data-n="2"] .verse-toggle-label,
 [data-opt=c2] .verse[data-n="1"] .verse-toggle-label,[data-opt=c2] .verse[data-n="2"] .verse-toggle-label,
-[data-opt=c3] .verse[data-n="1"] .verse-toggle-label,[data-opt=c3] .verse[data-n="2"] .verse-toggle-label{color:#c3cadb}
+[data-opt=c3] .verse[data-n="1"] .verse-toggle-label,[data-opt=c3] .verse[data-n="2"] .verse-toggle-label,[data-opt=f] .verse[data-n="1"] .verse-toggle-label,[data-opt=f] .verse[data-n="2"] .verse-toggle-label{color:#c3cadb}
+[data-opt=f] .win .stanza p{color:#e9ecf3}
+[data-opt=f] .win .note{color:#aab4c8}
+[data-opt=f] .win .ref{color:#e2b56a;border-color:#e2b56a}
+@media (min-width:800px){ [data-opt^=c] .verses .scene,[data-opt=f] .verses .scene{-webkit-mask-image:none;mask-image:none} }
