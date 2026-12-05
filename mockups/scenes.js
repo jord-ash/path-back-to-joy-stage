@@ -1,0 +1,247 @@
+/* Background scenes for the five mockup options.
+   Each scene is drawn at the element's real pixel size, so nothing stretches
+   between phone and desktop. Redrawn on resize and when a Bible study opens. */
+(function(){
+  var OPT = document.body.getAttribute('data-opt');
+
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function f(n){ return Math.round(n*10)/10; }
+
+  /* ---------- shared pieces ---------- */
+  function rain(R,w,h,n,color,op,lmin,lmax,slant,sw){
+    var s = '<g stroke="'+color+'" stroke-opacity="'+op+'" stroke-width="'+(sw||1)+'" stroke-linecap="round">';
+    for (var i=0;i<n;i++){ var x=R()*w*1.2-w*0.1, y=R()*h, l=lmin+R()*(lmax-lmin);
+      s += '<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(x-l*slant)+'" y2="'+f(y+l)+'"/>'; }
+    return s+'</g>';
+  }
+  function drops(R,w,h,n,rmin,rmax,rim,fill,hi){
+    var s='';
+    for (var i=0;i<n;i++){ var x=R()*w, y=R()*h, r=rmin+Math.pow(R(),2.2)*(rmax-rmin);
+      s += '<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(r)+'" ry="'+f(r*1.12)+'" fill="'+fill+'" stroke="'+rim+'" stroke-width="0.7"/>';
+      s += '<circle cx="'+f(x-r*0.35)+'" cy="'+f(y-r*0.4)+'" r="'+f(Math.max(0.6,r*0.28))+'" fill="'+hi+'"/>'; }
+    return s;
+  }
+  function drips(R,w,h,n,color,op,sw){
+    var s='';
+    for (var i=0;i<n;i++){ var x=R()*w, y=R()*h*0.8, L=40+R()*h*0.25, d='M'+f(x)+','+f(y), yy=y, xx=x;
+      while (yy < y+L){ yy += 8+R()*10; xx += (R()-0.5)*3; d += ' L'+f(xx)+','+f(yy); }
+      s += '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-opacity="'+op+'" stroke-width="'+sw+'" stroke-linecap="round"/>';
+      s += '<ellipse cx="'+f(xx)+'" cy="'+f(yy+2)+'" rx="'+f(sw*1.6)+'" ry="'+f(sw*2)+'" fill="'+color+'" fill-opacity="'+op+'"/>'; }
+    return s;
+  }
+  // bumpy skyline (trees / hills) as a closed path along y=base
+  function bumps(R,w,h,base,hmin,hmax,wmin,wmax){
+    var d='M0,'+h+' L0,'+f(base), x=0;
+    while (x < w){ var bw=wmin+R()*(wmax-wmin), bh=hmin+R()*(hmax-hmin);
+      d += ' Q'+f(x+bw/2)+','+f(base-bh*2)+' '+f(x+bw)+','+f(base+(R()-0.5)*8); x+=bw; }
+    return d+' L'+w+','+h+' Z';
+  }
+  function wave(w,h,base,amp,freq,phase){
+    var d='M0,'+h+' L0,'+f(base+amp*Math.sin(phase));
+    for (var x=0;x<=w;x+=8) d+=' L'+x+','+f(base+amp*Math.sin(phase+x/w*Math.PI*freq));
+    return d+' L'+w+','+h+' Z';
+  }
+  // ribbon path: centre cx(t), width wd(t), t 0 (top) .. 1 (bottom)
+  function ribbon(cx,wd,y0,y1){
+    var L=[],Rt=[];
+    for (var i=0;i<=60;i++){ var t=i/60, y=y0+(y1-y0)*t, c=cx(t), hw=wd(t)/2; L.push(f(c-hw)+','+f(y)); Rt.unshift(f(c+hw)+','+f(y)); }
+    return 'M'+L.join(' L')+' L'+Rt.join(' L')+' Z';
+  }
+  function line(pts){ return 'M'+pts.map(function(p){return f(p[0])+','+f(p[1]);}).join(' L'); }
+
+  /* ================= A · Misty watercolor ================= */
+  function A_win(w,h){ var R=rng(11), s='';
+    s+='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b4c3"/><stop offset=".55" stop-color="#c4cbd5"/><stop offset="1" stop-color="#d3d7da"/></linearGradient>'+
+       '<filter id="b20" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter><filter id="b6"><feGaussianBlur stdDeviation="6"/></filter>'+
+       '<linearGradient id="inSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4558" stop-opacity=".28"/><stop offset="1" stop-color="#3a4558" stop-opacity="0"/></linearGradient></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
+    for (var i=0;i<7;i++) s+='<ellipse cx="'+f(R()*w)+'" cy="'+f(R()*h*0.3)+'" rx="'+f(80+R()*120)+'" ry="'+f(30+R()*40)+'" fill="#fff" opacity=".35" filter="url(#b20)"/>';
+    s+='<path d="'+bumps(R,w,h,h*0.70,10,34,26,60)+'" fill="#8692a4" opacity=".42" filter="url(#b6)"/>';
+    s+='<path d="'+bumps(R,w,h,h*0.84,12,30,40,80)+'" fill="#74819a" opacity=".38" filter="url(#b6)"/>';
+    s+=rain(R,w,h,Math.round(w*h/2200),'#fff',.32,14,34,.2,1);
+    s+=drops(R,w,h,Math.round(w*h/4500),1.4,4.6,'rgba(255,255,255,.55)','rgba(255,255,255,.14)','rgba(255,255,255,.8)');
+    s+=drips(R,w,h,8,'#ffffff',.42,1.5);
+    // frame, rail, sill
+    var fc='#e9e0c8', fe='#cdbf9c';
+    s+='<rect x="0" y="0" width="'+w+'" height="30" fill="url(#inSh)"/>';
+    s+='<rect x="0" y="'+f(h*0.5)+'" width="'+w+'" height="10" fill="'+fc+'"/><rect x="0" y="'+f(h*0.5+10)+'" width="'+w+'" height="6" fill="url(#inSh)"/>';
+    var T=w<500?10:14; s+='<rect x="'+T/2+'" y="'+T/2+'" width="'+(w-T)+'" height="'+(h-T)+'" fill="none" stroke="'+fc+'" stroke-width="'+T+'"/>';
+    s+='<rect x="'+(T+.5)+'" y="'+(T+.5)+'" width="'+(w-2*T-1)+'" height="'+(h-2*T-1)+'" fill="none" stroke="'+fe+'" stroke-width="1"/>';
+    s+='<rect x="0" y="'+(h-22)+'" width="'+w+'" height="22" fill="'+fc+'"/><rect x="0" y="'+(h-22)+'" width="'+w+'" height="2" fill="#fff" opacity=".6"/>';
+    return s; }
+  function A_path(w,h){ var R=rng(12), s='';
+    s+='<defs><linearGradient id="mead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8e2"/><stop offset=".5" stop-color="#e3e2c4"/><stop offset="1" stop-color="#efd9a6"/></linearGradient>'+
+       '<radialGradient id="glow" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>'+
+       '<linearGradient id="topfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f2e6"/><stop offset="1" stop-color="#f7f2e6" stop-opacity="0"/></linearGradient>'+
+       '<filter id="b10"><feGaussianBlur stdDeviation="10"/></filter><filter id="b1"><feGaussianBlur stdDeviation="1.2"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#mead)"/><rect width="'+w+'" height="'+h+'" fill="url(#glow)"/>';
+    s+='<path d="'+wave(w,h,h*0.22,14,1.3,.4)+'" fill="#d2d8bd" opacity=".7" filter="url(#b10)"/>';
+    s+='<path d="'+wave(w,h,h*0.45,20,1.7,2.1)+'" fill="#cbd2a6" opacity=".55" filter="url(#b10)"/>';
+    s+='<path d="'+wave(w,h,h*0.68,24,1.1,4)+'" fill="#c4c793" opacity=".45" filter="url(#b10)"/>';
+    var cx=function(t){return w/2+w*0.22*Math.sin(t*Math.PI*2.1+0.6)*(1-t*0.25);}, wd=function(t){return 6+w*0.48*Math.pow(t,1.5);};
+    s+='<path d="'+ribbon(cx,wd,0,h)+'" fill="#f8f0dc" stroke="#d3bd8c" stroke-opacity=".5" stroke-width="1.5" filter="url(#b1)"/>';
+    s+='<g stroke="#8f9a62" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round">';
+    for (var i=0;i<90;i++){ var t=0.15+R()*0.85, side=R()<.5?-1:1, x=cx(t)+side*(wd(t)/2+4+R()*20), y=t*h, l=4+t*9;
+      s+='<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(x-2)+'" y2="'+f(y-l)+'"/><line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(x+3)+'" y2="'+f(y-l*0.8)+'"/>'; }
+    s+='</g><rect width="'+w+'" height="40" fill="url(#topfade)"/>';
+    return s; }
+
+  /* ================= B · Ink line drawing ================= */
+  function B_win(w,h){ var R=rng(21), s='', c='#a89d82';
+    s+='<g fill="none" stroke="'+c+'">';
+    s+='<rect x="10" y="10" width="'+(w-20)+'" height="'+(h-44)+'" stroke-width="1.4"/>';
+    s+='<rect x="17" y="17" width="'+(w-34)+'" height="'+(h-58)+'" stroke-width=".8"/>';
+    s+='<line x1="'+f(w/2-2)+'" y1="17" x2="'+f(w/2-2)+'" y2="'+(h-41)+'" stroke-width=".8"/><line x1="'+f(w/2+2)+'" y1="17" x2="'+f(w/2+2)+'" y2="'+(h-41)+'" stroke-width=".8"/>';
+    [1/3,2/3].forEach(function(k){ var y=17+(h-58)*k; s+='<line x1="17" y1="'+f(y-2)+'" x2="'+(w-17)+'" y2="'+f(y-2)+'" stroke-width=".8"/><line x1="17" y1="'+f(y+2)+'" x2="'+(w-17)+'" y2="'+f(y+2)+'" stroke-width=".8"/>'; });
+    s+='<line x1="2" y1="'+(h-30)+'" x2="'+(w-2)+'" y2="'+(h-30)+'" stroke-width="1.4"/><line x1="6" y1="'+(h-22)+'" x2="'+(w-6)+'" y2="'+(h-22)+'" stroke-width=".8"/>';
+    for (var x=10;x<w-10;x+=7) s+='<line x1="'+x+'" y1="'+(h-21)+'" x2="'+(x-5)+'" y2="'+(h-14)+'" stroke-width=".6" stroke-opacity=".7"/>';
+    s+='</g>';
+    s+='<svg x="17" y="17" width="'+(w-34)+'" height="'+(h-58)+'">'+rain(R,w-34,h-58,Math.round(w*h/2600),'#8796ae',.5,7,15,.28,1)+drips(R,w-34,h-58,6,'#8796ae',.55,.9)+'</svg>';
+    return s; }
+  function B_path(w,h){ var R=rng(22), s='', amp=Math.min(w*0.3,180);
+    s+='<defs><linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+h+'"><stop offset="0" stop-color="#8898ab"/><stop offset=".35" stop-color="#949d84"/><stop offset=".7" stop-color="#c4a867"/><stop offset="1" stop-color="#cb9647"/></linearGradient></defs>';
+    var pts=[]; for (var y=0;y<=h-46;y+=6) pts.push([w/2+amp*Math.sin(y/h*Math.PI*2.6+0.15)*(0.35+0.65*Math.min(1,y/(h*0.35))),y]);
+    var d=line(pts), end=pts[pts.length-1];
+    s+='<path d="'+d+'" fill="none" stroke="url(#pg)" stroke-width="46" stroke-opacity=".75" stroke-linecap="round"/>';
+    s+='<path d="'+d+'" fill="none" stroke="#f7f2e6" stroke-width="43" stroke-linecap="round"/>';
+    s+='<path d="'+d+'" fill="none" stroke="url(#pg)" stroke-width="2.4" stroke-dasharray="1 13" stroke-linecap="round" stroke-opacity=".7"/>';
+    s+='<g fill="none" stroke="url(#pg)" stroke-width=".9" stroke-opacity=".8">';
+    for (var i=0;i<46;i++){ var p=pts[Math.floor(R()*pts.length)], side=R()<.5?-1:1, x=p[0]+side*(28+R()*22), y=p[1];
+      if (R()<.5) s+='<path d="M'+f(x-4)+','+f(y)+' l2,-7 M'+f(x)+','+f(y)+' l0,-9 M'+f(x+4)+','+f(y)+' l-2,-7"/>';
+      else s+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(2+R()*3)+'" ry="'+f(1.5+R()*2)+'"/>'; }
+    s+='</g>';
+    s+='<g stroke="#cb9647" stroke-width="1.2" fill="none"><circle cx="'+f(end[0])+'" cy="'+f(end[1]+6)+'" r="12"/>';
+    for (var k=0;k<12;k++){ var a=k/12*Math.PI*2; s+='<line x1="'+f(end[0]+Math.cos(a)*17)+'" y1="'+f(end[1]+6+Math.sin(a)*17)+'" x2="'+f(end[0]+Math.cos(a)*24)+'" y2="'+f(end[1]+6+Math.sin(a)*24)+'"/>'; }
+    s+='</g>';
+    return s; }
+
+  /* ================= C · Dark storm → dawn ================= */
+  function C_win(w,h){ var R=rng(31), s='';
+    s+='<defs><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".6" stop-color="#222c43"/><stop offset="1" stop-color="#2d3954"/></linearGradient>'+
+       '<filter id="b8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="b3"><feGaussianBlur stdDeviation="3"/></filter>'+
+       '<radialGradient id="dg"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#cfd9ee" stop-opacity=".45"/></radialGradient></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#nt)"/>';
+    var cols=['#e2a957','#7d93c4','#c9d3e6','#e2a957'];
+    for (var i=0;i<26;i++) s+='<circle cx="'+f(R()*w)+'" cy="'+f(h*0.35+R()*h*0.6)+'" r="'+f(10+R()*32)+'" fill="'+cols[i%4]+'" opacity="'+f(0.06+R()*0.14)+'" filter="url(#b8)"/>';
+    var g='<g filter="url(#b3)">', x=-10;
+    while (x<w){ var bw=30+R()*60, bh=h*(0.08+R()*0.2); g+='<rect x="'+f(x)+'" y="'+f(h-bh)+'" width="'+f(bw)+'" height="'+f(bh)+'" fill="#0d121c" opacity=".75"/>';
+      for (var j=0;j<5;j++) if (R()<.5) g+='<rect x="'+f(x+5+R()*(bw-12))+'" y="'+f(h-bh+6+R()*(bh-14))+'" width="4" height="5" fill="#e2a957" opacity=".55"/>';
+      x+=bw+4; }
+    s+=g+'</g>';
+    s+=rain(R,w,h,Math.round(w*h/2500),'#c9d3e6',.12,16,40,.12,1);
+    var n=Math.round(w*h/2300), d='';
+    for (var i=0;i<n;i++){ var cx=R()*w, cy=R()*h, r=1.2+Math.pow(R(),2.4)*5.5;
+      d+='<ellipse cx="'+f(cx)+'" cy="'+f(cy)+'" rx="'+f(r)+'" ry="'+f(r*1.1)+'" fill="url(#dg)"/><circle cx="'+f(cx-r*.35)+'" cy="'+f(cy-r*.4)+'" r="'+f(Math.max(.5,r*.25))+'" fill="#fff" opacity=".6"/>'; }
+    s+=d+drips(R,w,h,10,'#cfd9ee',.35,1.6);
+    var fc='#0b0f18';
+    s+='<rect x="'+f(w/2-4)+'" y="0" width="8" height="'+h+'" fill="'+fc+'"/><rect x="0" y="'+f(h*0.5-4)+'" width="'+w+'" height="8" fill="'+fc+'"/>';
+    s+='<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" fill="none" stroke="'+fc+'" stroke-width="16"/>';
+    s+='<rect x="16.5" y="16.5" width="'+(w-33)+'" height="'+(h-33)+'" fill="none" stroke="#3a4766" stroke-width="1"/>';
+    return s; }
+  function C_path(w,h){ var R=rng(32), s='';
+    s+='<defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c6d6"/><stop offset=".3" stop-color="#e6d4cf"/><stop offset=".55" stop-color="#f3e0c0"/><stop offset="1" stop-color="#f6e8c8"/></linearGradient>'+
+       '<radialGradient id="sun"><stop offset="0" stop-color="#fff6dc"/><stop offset=".25" stop-color="#fdeabb" stop-opacity=".9"/><stop offset="1" stop-color="#fdeabb" stop-opacity="0"/></radialGradient></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#dawn)"/>';
+    var sx=w*0.68, sy=h*0.44;
+    s+='<circle cx="'+f(sx)+'" cy="'+f(sy)+'" r="'+f(Math.min(w,h)*0.45)+'" fill="url(#sun)"/>';
+    s+='<path d="'+wave(w,h,h*0.46,10,1.4,1)+'" fill="#d9cad0"/>';
+    s+='<path d="'+wave(w,h,h*0.56,16,1.8,2.5)+'" fill="#cdd1b3"/>';
+    s+='<path d="'+wave(w,h,h*0.72,18,1.2,4.2)+'" fill="#bcc69d"/>';
+    s+='<path d="'+wave(w,h,h*0.88,14,1.6,0.5)+'" fill="#adbb8d"/>';
+    var cx=function(t){return sx+(w*0.42-sx)*t+w*0.12*Math.sin(t*Math.PI*1.6);}, y0=h*0.5;
+    var wd=function(t){return 3+w*0.55*Math.pow(t,1.7);};
+    s+='<path d="'+ribbon(cx,wd,y0,h)+'" fill="#f5ecd4" stroke="#d8c59c" stroke-width="1"/>';
+    return s; }
+
+  /* ================= D · Window frame + stepping stones ================= */
+  function D_win(w,h){ var R=rng(41), s='';
+    s+='<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfc8d4"/><stop offset=".6" stop-color="#d2d8df"/><stop offset="1" stop-color="#dde0e2"/></linearGradient>'+
+       '<filter id="b6"><feGaussianBlur stdDeviation="6"/></filter>'+
+       '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2533" stop-opacity=".3"/><stop offset="1" stop-color="#1e2533" stop-opacity="0"/></linearGradient></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#gl)"/>';
+    s+='<path d="'+bumps(R,w,h,h*0.78,14,36,30,70)+'" fill="#909bab" opacity=".35" filter="url(#b6)"/>';
+    s+=rain(R,w,h,Math.round(w*h/3200),'#fff',.3,12,26,.15,1);
+    s+=drops(R,w,h,Math.round(w*h/3000),1.2,5,'rgba(255,255,255,.6)','rgba(255,255,255,.12)','rgba(255,255,255,.85)');
+    s+=drips(R,w,h,9,'#ffffff',.45,1.5);
+    var fc='#66738a', T=w<500?12:18;
+    s+='<rect x="0" y="0" width="'+w+'" height="34" fill="url(#sh)"/>';
+    s+='<rect x="'+T/2+'" y="'+T/2+'" width="'+(w-T)+'" height="'+(h-T)+'" fill="none" stroke="'+fc+'" stroke-width="'+T+'"/>';
+    s+='<rect x="'+(T+.5)+'" y="'+(T+.5)+'" width="'+(w-2*T-1)+'" height="'+(h-2*T-1)+'" fill="none" stroke="#8b97ab" stroke-width="1"/>';
+    s+='<rect x="0" y="'+(h-28)+'" width="'+w+'" height="28" fill="#5c687e"/><rect x="0" y="'+(h-28)+'" width="'+w+'" height="3" fill="#8794a9"/>';
+    return s; }
+  var STONES=['#e2e5e9','#e5e6dc','#eee4ca','#f3dfb8'], STONE_EDGE=['#b9c0ca','#bdc0ab','#cfbf96','#d6b47a'];
+  function blob(R,cx,cy,rx,ry){ var pts=[]; for (var i=0;i<14;i++){ var a=i/14*Math.PI*2, k=0.93+R()*0.12; pts.push([cx+Math.cos(a)*rx*k, cy+Math.sin(a)*ry*k]); }
+    var d='M'+f((pts[0][0]+pts[13][0])/2)+','+f((pts[0][1]+pts[13][1])/2);
+    for (var i=0;i<14;i++){ var p=pts[i], q=pts[(i+1)%14]; d+=' Q'+f(p[0])+','+f(p[1])+' '+f((p[0]+q[0])/2)+','+f((p[1]+q[1])/2); }
+    return d+' Z'; }
+  function D_path(w,h,el){ var R=rng(42), s='';
+    s+='<defs><filter id="b3"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="#e2e7cf"/>';
+    s+='<g stroke="#a9b583" stroke-opacity=".4" stroke-width="1" stroke-linecap="round">';
+    for (var i=0;i<Math.round(w*h/260);i++){ var x=R()*w, y=R()*h, l=3+R()*6; s+='<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(x+(R()-.5)*3)+'" y2="'+f(y-l)+'"/>'; }
+    s+='</g>';
+    var box=el.getBoundingClientRect();
+    el.parentNode.querySelectorAll('.verse').forEach(function(v,i){
+      var b=v.querySelector('.verse-head').getBoundingClientRect();
+      var sh=Math.max(0,Math.min(14,(w-b.width)/4)), cx=b.left-box.left+b.width/2+(i%2?sh:-sh), cy=b.top-box.top+b.height/2, rx=Math.min(b.width/2+26,w/2-4-sh), ry=b.height/2+20;
+      var d=blob(R,cx,cy,rx,ry);
+      s+='<path d="'+d+'" fill="#4d4a33" opacity=".22" filter="url(#b3)" transform="translate(0,5)"/>';
+      s+='<path d="'+d+'" fill="'+STONES[i]+'" stroke="'+STONE_EDGE[i]+'" stroke-width="1.2"/>';
+      for (var k=0;k<40;k++){ var a=R()*Math.PI*2, rr=Math.sqrt(R())*0.85; s+='<circle cx="'+f(cx+Math.cos(a)*rx*rr)+'" cy="'+f(cy+Math.sin(a)*ry*rr)+'" r="'+f(.6+R()*1.2)+'" fill="'+STONE_EDGE[i]+'" opacity=".35"/>'; }
+    });
+    return s; }
+
+  /* ================= E · Cut paper ================= */
+  var PAPER='<filter id="ps" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#2b2a24" flood-opacity=".28"/></filter>';
+  function clouds(R,w,base,r0,r1){ var d='M-20,-20 L-20,'+f(base), x=-20;
+    while (x<w+20){ var r=r0+R()*(r1-r0); d+=' A'+f(r)+','+f(r)+' 0 0 0 '+f(x+r*1.6)+','+f(base+(R()-.5)*10); x+=r*1.6; }
+    return d+' L'+(w+20)+',-20 Z'; }
+  function E_win(w,h){ var R=rng(51), s='', ah=Math.min(w*0.32,150);
+    var win='M18,'+f(18+ah)+' Q18,18 '+f(w/2)+',18 Q'+f(w-18)+',18 '+f(w-18)+','+f(18+ah)+' L'+(w-18)+','+(h-30)+' L18,'+(h-30)+' Z';
+    s+='<defs>'+PAPER+'<clipPath id="wc"><path d="'+win+'"/></clipPath></defs>';
+    s+='<g clip-path="url(#wc)"><rect width="'+w+'" height="'+h+'" fill="#dde2ea"/>';
+    s+='<path d="'+wave(w,h,h*0.80,10,2.2,.3)+'" fill="#bfc8d5" filter="url(#ps)"/>';
+    s+='<path d="'+bumps(R,w,h,h*0.90,8,20,40,90)+'" fill="#aab4c4" filter="url(#ps)"/>';
+    var dr='';
+    for (var i=0;i<Math.round(w*h/2600);i++){ var x=R()*w, y=40+R()*h*0.78, r=2.5+R()*3.5;
+      dr+='<path d="M'+f(x)+','+f(y-r*2.4)+' Q'+f(x+r)+','+f(y-r*.4)+' '+f(x+r)+','+f(y)+' A'+f(r)+','+f(r)+' 0 0 1 '+f(x-r)+','+f(y)+' Q'+f(x-r)+','+f(y-r*.4)+' '+f(x)+','+f(y-r*2.4)+' Z" fill="'+(R()<.5?'#9fb1ca':'#b6c4d8')+'"/>'; }
+    s+='<g filter="url(#ps)">'+dr+'</g>';
+    s+='<path d="'+clouds(R,w,h*0.24,34,58)+'" fill="#c4ccd9" filter="url(#ps)"/>';
+    s+='<path d="'+clouds(R,w,h*0.16,30,50)+'" fill="#b2bccc" filter="url(#ps)"/>';
+    s+='<path d="'+clouds(R,w,h*0.08,26,44)+'" fill="#a2adbf" filter="url(#ps)"/></g>';
+    s+='<path d="'+win+'" fill="none" stroke="#f1e9d4" stroke-width="12" filter="url(#ps)"/>';
+    s+='<rect x="4" y="'+(h-34)+'" width="'+(w-8)+'" height="20" fill="#efe6cf" filter="url(#ps)"/>';
+    return s; }
+  function E_path(w,h,el){ var R=rng(52), s='';
+    s+='<defs>'+PAPER+'</defs><rect width="'+w+'" height="'+h+'" fill="#f4ecd6"/>';
+    var sx=w*0.82, sy=h*0.07, rays='';
+    for (var k=0;k<14;k++){ var a=k/14*Math.PI*2, a1=a-.1, a2=a+.1; rays+='<path d="M'+f(sx+Math.cos(a1)*30)+','+f(sy+Math.sin(a1)*30)+' L'+f(sx+Math.cos(a)*48)+','+f(sy+Math.sin(a)*48)+' L'+f(sx+Math.cos(a2)*30)+','+f(sy+Math.sin(a2)*30)+' Z"/>'; }
+    s+='<g fill="#f3d38b" filter="url(#ps)">'+rays+'</g><circle cx="'+f(sx)+'" cy="'+f(sy)+'" r="26" fill="#f0c063" filter="url(#ps)"/>';
+    var cx=function(t){return w/2+w*0.24*Math.sin(t*Math.PI*2.2+0.9)*(1-t*.2);}, wd=function(t){return 4+w*0.42*Math.pow(t,1.4);};
+    var bands=[[.14,'#dfe4c6'],[.32,'#d2dab3'],[.52,'#c5d0a0'],[.7,'#b9c690'],[.86,'#adbc82']];
+    var path=ribbon(cx,wd,h*0.12,h);
+    bands.forEach(function(b,i){ s+='<path d="'+wave(w,h,h*b[0],12,1.4+i*.3,i*1.7)+'" fill="'+b[1]+'" filter="url(#ps)"/>'; });
+    s+='<path d="'+path+'" fill="#fbf5e6" filter="url(#ps)"/>';
+    var fl=['#f0c063','#ffffff','#e9a27c'];
+    var col=el.parentNode.querySelector('.verse').getBoundingClientRect(), bx=el.getBoundingClientRect(), mL=col.left-bx.left, mR=bx.right-col.right;
+    for (var i=0;i<16;i++){ var t=.3+R()*.7, left=i%2==0, mg=left?mL:mR; if (mg<26) mg=26; var x=left?6+R()*(mg-14):w-6-R()*(mg-14), y=h*0.12+(h*0.88)*t, c=fl[i%3], p='';
+      for (var k=0;k<5;k++){ var a=k/5*Math.PI*2; p+='<circle cx="'+f(x+Math.cos(a)*3.4)+'" cy="'+f(y+Math.sin(a)*3.4)+'" r="2.6"/>'; }
+      s+='<g fill="'+c+'" filter="url(#ps)">'+p+'</g><circle cx="'+f(x)+'" cy="'+f(y)+'" r="1.6" fill="#cb9647"/>'; }
+    return s; }
+
+  var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path]};
+
+  function draw(){
+    document.querySelectorAll('.scene').forEach(function(el){
+      var w=Math.round(el.clientWidth), h=Math.round(el.clientHeight), fn=SCENES[OPT][el.parentNode.classList.contains('win')?0:1];
+      el.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+fn(w,h,el)+'</svg>';
+    });
+  }
+  var t; function later(){ clearTimeout(t); t=setTimeout(draw,60); }
+  draw();
+  if (document.fonts) document.fonts.ready.then(draw);
+  window.addEventListener('resize', later);
+  if (window.ResizeObserver) document.querySelectorAll('.win,.verses').forEach(function(s){ new ResizeObserver(later).observe(s); });
+})();
