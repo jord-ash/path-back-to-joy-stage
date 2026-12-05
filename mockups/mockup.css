@@ -20,3 +20,13 @@ body{overflow-x:hidden}
 [data-opt=d] .verses{padding-top:3.6rem;padding-bottom:4rem}
 /* E: room under the arched top */
 [data-opt=e] .win{padding-top:4.2rem}
+/* C1–C3: light text in the night window, then text that darkens as the path brightens */
+[data-opt^=c] .win .stanza p{color:#e9ecf3}
+[data-opt^=c] .win .note{color:#aab4c8}
+[data-opt^=c] .win .ref{color:#e2b56a;border-color:#e2b56a}
+[data-opt=c1] .verse[data-n="1"] .verse-text p,[data-opt=c1] .verse[data-n="2"] .verse-text p,
+[data-opt=c2] .verse[data-n="1"] .verse-text p,[data-opt=c2] .verse[data-n="2"] .verse-text p,
+[data-opt=c3] .verse[data-n="1"] .verse-text p,[data-opt=c3] .verse[data-n="2"] .verse-text p{color:#eef0f5}
+[data-opt=c1] .verse[data-n="1"] .verse-toggle-label,[data-opt=c1] .verse[data-n="2"] .verse-toggle-label,
+[data-opt=c2] .verse[data-n="1"] .verse-toggle-label,[data-opt=c2] .verse[data-n="2"] .verse-toggle-label,
+[data-opt=c3] .verse[data-n="1"] .verse-toggle-label,[data-opt=c3] .verse[data-n="2"] .verse-toggle-label{color:#c3cadb}

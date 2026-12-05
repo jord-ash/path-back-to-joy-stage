@@ -1,7 +1,7 @@
 import pathlib
 src = pathlib.Path(__file__).parent.parent / 'index.html'
 html = src.read_text()
-names = {'a':'Misty watercolor','b':'Ink line drawing','c':'Night storm to dawn','d':'Window frame and stepping stones','e':'Cut paper'}
+names = {'a':1,'b':1,'c':1,'d':1,'e':1,'c1':1,'c2':1,'c3':1}
 def sub(h, old, new):
     assert h.count(old) == 1, old
     return h.replace(old, new)

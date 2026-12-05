@@ -231,7 +231,96 @@
       s+='<g fill="'+c+'" filter="url(#ps)">'+p+'</g><circle cx="'+f(x)+'" cy="'+f(y)+'" r="1.6" fill="#cb9647"/>'; }
     return s; }
 
-  var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path]};
+  /* ================= C variants: rain without beads, dark → bright path ================= */
+  // water running down the glass: meandering trails, no round beads
+  function rivulets(R,w,h,n,op){
+    var s='';
+    for (var i=0;i<n;i++){ var x=R()*w, y=-10+R()*h*0.5, L=h*(0.25+R()*0.6), sw=0.8+R()*1.6, d='M'+f(x)+','+f(y), yy=y, xx=x;
+      while (yy<y+L){ yy+=6+R()*14; xx+=(R()-0.5)*(R()<.15?9:3); d+=' L'+f(xx)+','+f(yy); }
+      s+='<path d="'+d+'" fill="none" stroke="#cfd9ee" stroke-opacity="'+f(op)+'" stroke-width="'+f(sw)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+      s+='<path d="'+d+'" fill="none" stroke="#ffffff" stroke-opacity="'+f(op*0.9)+'" stroke-width="'+f(sw*0.35)+'" transform="translate('+f(-sw*0.3)+',0)"/>'; }
+    return s;
+  }
+  function nightBase(R,w,h,lights){
+    var s='<defs><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121826"/><stop offset=".6" stop-color="#222c43"/><stop offset="1" stop-color="#2d3954"/></linearGradient>'+
+      '<filter id="b3"><feGaussianBlur stdDeviation="3"/></filter><filter id="b14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
+      '<filter id="mb"><feGaussianBlur stdDeviation="0 3"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#nt)"/>';
+    var g='<g filter="url(#b3)">', x=-10;
+    while (x<w){ var bw=30+R()*60, bh=h*(0.08+R()*0.2); g+='<rect x="'+f(x)+'" y="'+f(h-bh)+'" width="'+f(bw)+'" height="'+f(bh)+'" fill="#0d121c" opacity=".8"/>';
+      for (var j=0;j<lights;j++) if (R()<.5) g+='<rect x="'+f(x+5+R()*(bw-12))+'" y="'+f(h-bh+6+R()*(bh-14))+'" width="4" height="5" fill="#e2a957" opacity=".6"/>';
+      x+=bw+4; }
+    return s+g+'</g>';
+  }
+  function nightFrame(w,h,cross){
+    var fc='#0b0f18', s='';
+    if (cross) s+='<rect x="'+f(w/2-4)+'" y="0" width="8" height="'+h+'" fill="'+fc+'"/>';
+    s+='<rect x="0" y="'+f(h*0.5-4)+'" width="'+w+'" height="8" fill="'+fc+'"/>';
+    s+='<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" fill="none" stroke="'+fc+'" stroke-width="16"/>';
+    s+='<rect x="16.5" y="16.5" width="'+(w-33)+'" height="'+(h-33)+'" fill="none" stroke="#3a4766" stroke-width="1"/>';
+    return s;
+  }
+  // C1: slanting rain streaks + a few trails on the glass
+  function C1_win(w,h){ var R=rng(61), s=nightBase(R,w,h,5);
+    s+='<g filter="url(#mb)">'+rain(R,w,h,Math.round(w*h/900),'#c9d3e6',.16,18,46,.16,1)+'</g>';
+    s+=rain(R,w,h,Math.round(w*h/3000),'#e3e9f5',.28,22,50,.16,1.1);
+    s+=rivulets(R,w,h,7,.35);
+    return s+nightFrame(w,h,true); }
+  // C2: heavy storm — sheets of rain, gusts of mist, a lightning-lit cloud
+  function C2_win(w,h){ var R=rng(62), s=nightBase(R,w,h,3);
+    s+='<ellipse cx="'+f(w*0.7)+'" cy="'+f(h*0.1)+'" rx="'+f(w*0.5)+'" ry="'+f(h*0.12)+'" fill="#8e9cc0" opacity=".28" filter="url(#b14)"/>';
+    for (var i=0;i<4;i++) s+='<rect x="-40" y="'+f(h*(0.15+i*0.2)+R()*40)+'" width="'+(w+80)+'" height="'+f(30+R()*50)+'" fill="#9aa8c4" opacity=".09" filter="url(#b14)" transform="rotate(-8 '+f(w/2)+' '+f(h/2)+')"/>';
+    s+='<g filter="url(#mb)">'+rain(R,w,h,Math.round(w*h/450),'#c9d3e6',.14,26,60,.32,1)+'</g>';
+    s+=rain(R,w,h,Math.round(w*h/1800),'#e3e9f5',.3,30,64,.32,1.1);
+    s+=rivulets(R,w,h,12,.32);
+    return s+nightFrame(w,h,true); }
+  // C3: quiet — mostly water running down the glass, fine straight rain behind
+  function C3_win(w,h){ var R=rng(63), s=nightBase(R,w,h,6);
+    s+=rain(R,w,h,Math.round(w*h/2200),'#c9d3e6',.13,20,44,.04,.8);
+    s+=rivulets(R,w,h,18,.42);
+    return s+nightFrame(w,h,false); }
+
+  // verse centres inside the scene, so the light changes behind each stanza
+  function anchors(el){ var box=el.getBoundingClientRect();
+    return Array.prototype.map.call(el.parentNode.querySelectorAll('.verse-head'),function(v){ var b=v.getBoundingClientRect(); return {top:b.top-box.top, bot:b.bottom-box.top, mid:(b.top+b.bottom)/2-box.top}; }); }
+  function grad(id,h,stops){ // stops: [[y,color],...]
+    return '<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+h+'">'+stops.map(function(s){return '<stop offset="'+f(Math.max(0,Math.min(1,s[0]/h))*100)+'%" stop-color="'+s[1]+'"/>';}).join('')+'</linearGradient>'; }
+
+  // C1: continuous night → dawn meadow with a path that brightens as it nears
+  function C1_path(w,h,el){ var R=rng(64), a=anchors(el), s='';
+    var sky=[[0,'#2d3954'],[a[0].mid,'#38425f'],[a[1].mid,'#6a6a85'],[a[2].mid,'#c9aea3'],[a[3].mid,'#f4e1b8'],[h,'#f9eed4']];
+    var pth=[[0,'#465172'],[a[1].mid,'#9a93a3'],[a[2].mid,'#efd8bb'],[h,'#fff8e6']];
+    s+='<defs>'+grad('sky',h,sky)+grad('pth',h,pth)+'</defs><rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
+    var rg=[[a[0].bot+10,'#1a2033',.22],[a[1].bot+10,'#2a2440',.14],[a[2].bot+10,'#c9a467',.16],[h+20]];
+    rg.slice(0,3).forEach(function(b,i){ s+='<path d="'+wave(w,rg[i+1][0],b[0],12,1.3+i*.4,i*2)+'" fill="'+b[1]+'" opacity="'+b[2]+'"/>'; });
+    var cx=function(t){return w/2+w*0.24*Math.sin(t*Math.PI*2.1+0.7)*(1-t*0.25);}, wd=function(t){return 4+w*0.46*Math.pow(t,1.5);};
+    s+='<path d="'+ribbon(cx,wd,0,h)+'" fill="url(#pth)" opacity=".9"/>';
+    return s; }
+  // C2: four layers of hillside, one per stanza, each lighter than the last
+  function C2_path(w,h,el){ var R=rng(65), a=anchors(el), s='';
+    var cols=['#2f3a50','#566577','#a9b48a','#e9dea6'], edge=['#3f4c66','#6c7c8c','#bcc59c','#f3e9b8'];
+    var pth=[[0,'#353f58'],[a[0].bot,'#45506a'],[a[1].mid,'#6b778c'],[a[2].top,'#c9c6a8'],[a[2].mid,'#efe4c6'],[h,'#fffaea']];
+    s+='<defs>'+grad('pth',h,pth)+'<filter id="hs" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#000" flood-opacity=".25"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="#2d3954"/>';
+    var cx=function(t){return w/2+w*0.24*Math.sin(t*Math.PI*2.1+0.7)*(1-t*0.25);}, wd=function(t){return 4+w*0.46*Math.pow(t,1.5);};
+    a.forEach(function(v,i){ var top=v.top-(i?26:40); s+='<path d="'+wave(w,h,top,10,1.2+i*.35,i*1.9)+'" fill="'+cols[i]+'" filter="url(#hs)"/><path d="'+wave(w,top+10+12,top,10,1.2+i*.35,i*1.9)+'" fill="'+edge[i]+'" opacity=".6"/>'; });
+    s+='<path d="'+ribbon(cx,wd,a[0].top-40,h)+'" fill="url(#pth)" opacity=".75"/>';
+    return s; }
+  // C3: no landscape — the dark gives way to the page's own parchment, and a trail of stones lights up
+  function C3_path(w,h,el){ var R=rng(66), a=anchors(el), s='';
+    var sky=[[0,'#2d3954'],[a[0].mid,'#363f5c'],[a[1].mid,'#6e6f88'],[a[2].mid,'#d8c3a8'],[a[3].mid,'#f3e6cb'],[h,'#f7f2e6']];
+    var st=[[0,'#3a4563'],[a[0].bot,'#4a5472'],[a[1].mid,'#8b8698'],[a[2].mid,'#e2c48e'],[h,'#d99b40']];
+    s+='<defs>'+grad('sky',h,sky)+grad('st',h,st)+'<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+    s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
+    var cx=function(t){return w/2+w*0.3*Math.sin(t*Math.PI*2.4+0.4);}, stones='', glow='';
+    for (var y=14, i=0; y<h-10; y+=16+y/h*10, i++){ var t=y/h, x=cx(t)+(i%2?-1:1)*(5+t*7), rx=5+t*9, ry=2.6+t*4.2;
+      rx*=1.25; ry*=0.85; var pts=[], m=6; for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+R()*0.5; pts.push([x+Math.cos(an)*rx*(0.8+R()*0.3), y+Math.sin(an)*ry*(0.8+R()*0.3)]); }
+      stones+='<path d="'+line(pts)+' Z" stroke-linejoin="round"/>';
+      if (t>0.45) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.6)+'" ry="'+f(ry*1.8)+'" opacity="'+f((t-0.45)*0.9)+'"/>'; }
+    s+='<g fill="#ffe7a8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".9">'+stones+'</g>';
+    return s; }
+
+  var SCENES={a:[A_win,A_path],b:[B_win,B_path],c:[C_win,C_path],d:[D_win,D_path],e:[E_win,E_path],c1:[C1_win,C1_path],c2:[C2_win,C2_path],c3:[C3_win,C3_path]};
 
   function draw(){
     document.querySelectorAll('.scene').forEach(function(el){
