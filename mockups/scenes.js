@@ -371,13 +371,14 @@
       '<mask id="pw" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="#fff"/><g fill="#000" filter="url(#mk2)">'+holes.join('')+'</g></mask></defs>';
     s+='<rect width="'+w+'" height="'+h+'" fill="url(#sky)"/>';
     var cx=function(t){return w/2+Math.min(w*0.22,150)*Math.sin(t*Math.PI*2.2+0.4);}, stones='', glow='';
-    for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), rx=(5+t*9)*1.25*4, ry=(2.6+t*4.2)*0.85*4, x=cx(t)+(i%2?-1:1)*(10+t*16);
-      rx=Math.min(rx,w*0.2); var pts=[], m=9; for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+(R()-.5)*0.3; pts.push([x+Math.cos(an)*rx*(0.84+R()*0.2), y+Math.sin(an)*ry*(0.84+R()*0.2)]); }
+    for (var y=24, i=0; y<h+20; i++){ var t=Math.min(1,y/h), ry0=(2.6+t*4.2)*0.85*4, step=ry0*2+16+t*10;
+      if (i%2){ y+=step; continue; } // every other stone removed
+      var rx=Math.min((5+t*9)*1.25*4,w*0.2)*1.3, ry=ry0*1.3, x=cx(t)+((i/2)%2?-1:1)*(10+t*16); var pts=[], m=9; for (var q=0;q<m;q++){ var an=q/m*Math.PI*2+(R()-.5)*0.3; pts.push([x+Math.cos(an)*rx*(0.84+R()*0.2), y+Math.sin(an)*ry*(0.84+R()*0.2)]); }
       var d='M'+f((pts[0][0]+pts[m-1][0])/2)+','+f((pts[0][1]+pts[m-1][1])/2);
       for (var q=0;q<m;q++){ var p=pts[q], n=pts[(q+1)%m]; d+=' Q'+f(p[0])+','+f(p[1])+' '+f((p[0]+n[0])/2)+','+f((p[1]+n[1])/2); }
       stones+='<path d="'+d+' Z" transform="rotate('+f((R()-.5)*14)+' '+f(x)+' '+f(y)+')"/>';
       if (t>0.4) glow+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(rx*1.35)+'" ry="'+f(ry*1.6)+'" opacity="'+f(Math.min(1,(t-0.4)*1.3)*0.45)+'"/>';
-      y+=ry*2+16+t*10; }
+      y+=step; }
     s+='<g mask="url(#pw)"><g fill="#f3e2b8" filter="url(#gl)">'+glow+'</g><g fill="url(#st)" opacity=".8">'+stones+'</g></g>';
     return s; }
 
