@@ -346,7 +346,8 @@
   .modal-esv{margin-top:0.9rem; font-size:0.76rem; color:var(--ash);}
 
   /* ---------- Closing ---------- */
-  .closing{padding:2.6rem 0 1.4rem; border-top:1px solid var(--line);}
+  .closing{padding:2.6rem 0 1.4rem;}
+  .next-steps{border-top:1px solid var(--line); padding-top:1.6rem;}
   .psalm{
     text-align:center;
     margin:0 0 2.4rem;
@@ -372,14 +373,31 @@
     margin:0 0 1.1rem;
   }
   .next-steps summary::-webkit-details-marker{display:none;}
-  .next-steps summary::after{
+  .next-steps > summary::after{
     content:"+"; font-size:1.3rem; line-height:1; color:var(--ash);
     transition:transform .2s ease;
   }
-  .next-steps[open] summary::after{transform:rotate(45deg);}
+  .next-steps[open] > summary::after{transform:rotate(45deg);}
   .next-steps summary:focus-visible{outline:2px solid var(--gold-3); outline-offset:3px;}
   .next-steps ul{margin:0; padding:0 0 0 1.1rem;}
   .next-steps li{margin:0 0 1.2rem; font-size:1.04rem; color:#3a3428;}
+
+
+  /* ---------- Plain prayer stanzas ---------- */
+  .verses .stanza.prayer{margin:0 0 1.5rem; text-align:center;}
+  .verses .stanza.prayer:last-child{margin-bottom:0;}
+  /* ---------- Study sections inside "Bible Study" ---------- */
+  .next-steps .study summary::after{content:none;}
+  .study{border-bottom:1px solid var(--line);}
+  .next-steps .study summary{
+    margin:0; padding:0.75rem 0; justify-content:space-between;
+    font-family:'Fraunces',serif; font-size:1.08rem; color:var(--ink);
+  }
+  .study summary .plus{transition:transform .2s ease; color:var(--ash); font-family:'Karla',sans-serif; font-size:1.2rem;}
+  .study[open] summary .plus{transform:rotate(45deg);}
+  .study .biblestudy-card{margin:0 0 1rem;}
+  .next-steps .study .biblestudy-card ul{padding:0 0 0 1.1rem;}
+  .next-steps .study .biblestudy-card li{margin:0 0 0.6rem; font-size:0.94rem;}
 
   /* ---------- Contact ---------- */
   footer .contact{font-size:0.82rem; color:var(--ash); margin:0 0 1.4rem;}
@@ -459,17 +477,36 @@
 
   <section class="verses">
 
-    <article class="verse" data-n="1">
-      <button class="verse-head" aria-expanded="false" aria-controls="biblestudy-1">
-        <span class="verse-text">
-          <p>"Sit me down.<br>Open my ears.<br>Correct all lies with<br>Your Truth, Love, and Hope.<br>Then where are my fears?<!--<br>My Father dries my tears.--></p>
-        </span>
-        <span class="verse-toggle-label">Bible study<span class="verse-toggle-icon">+</span></span>
-      </button>
-      <div class="biblestudy" id="biblestudy-1">
-        <div class="biblestudy-inner">
-          <div class="biblestudy-card">
-            <h3>How to correct false beliefs you may have about God's truth, love, &amp; hope for you:</h3>
+    <div class="stanza prayer" data-n="1">
+      <p>"Sit me down.<br>Open my ears.<br>Correct all lies with<br>Your Truth, Love, and Hope.<br>Then where are my fears?<!--<br>My Father dries my tears.--></p>
+    </div>
+
+    <div class="stanza prayer" data-n="2">
+      <p>Draw me out.<br>Open my eyes.<br>Point&nbsp;&nbsp;Out&nbsp;&nbsp;Every&nbsp;&nbsp;Gift<br>And every enemy's demise.<br>Here my thankfulness lies.<!--<br>My eyes look up to the skies.--></p>
+    </div>
+
+    <div class="stanza prayer" data-n="3">
+      <p>Lift my head.<br>Loosen my tongue<br>To sing out of<br>All Your good! All Your glory!<br>Finally, my heart feels the sun.</p>
+    </div>
+
+    <div class="stanza prayer" data-n="4">
+      <p>Stand me up.<br>My mind now employ.<br>Stretch my creativity to demonstrate<br>Your <em>great Love</em> for those around me.<br>To love like Christ brings fullness of joy."</p>
+    </div>
+
+  </section>
+
+  <section class="closing">
+    <div class="psalm">
+      <p class="ref-label"><span class="ref" data-ref="Psalm 16:11">Psalm 16:11</span></p>
+      <p class="verse">You make known to me the path of life; In Your presence there is fullness of joy&hellip;</p>
+    </div>
+
+    <details class="next-steps">
+      <summary><h2>Bible Study</h2></summary>
+      <details class="study">
+        <summary><span>Personal Digging</span><span class="plus">+</span></summary>
+        <div class="biblestudy-card">
+            <h3>Correcting the lies in your mind with God's truth, love, &amp; hope:</h3>
             <ul>
               <li>It's time to ask yourself: What exactly is weighing on you?</li>
               <li>Now speak to God, who is present everywhere and listening, and ask Him to rescue you. Remember when He rescued you and others in the past. — <span class="ref" data-ref="Psalm 16, 22, 25, 30, 40">Psalm 16, 22, 25, 30, 40</span>, <span class="ref" data-ref="James 4:1-10">James 4:1-10</span></li>
@@ -481,21 +518,11 @@
               <li>Follow Jesus' instructions "so you may have joy" — <span class="ref" data-ref="John 14:1-27, John 15:1-17">John 14:1-27, 15:1-17</span></li>
             </ul>
           </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="verse" data-n="2">
-      <button class="verse-head" aria-expanded="false" aria-controls="biblestudy-2">
-        <span class="verse-text">
-          <p>Draw me out.<br>Open my eyes.<br>Point&nbsp;&nbsp;Out&nbsp;&nbsp;Every&nbsp;&nbsp;Gift<br>And every enemy's demise.<br>Here my thankfulness lies.<!--<br>My eyes look up to the skies.--></p>
-        </span>
-        <span class="verse-toggle-label">Bible study<span class="verse-toggle-icon">+</span></span>
-      </button>
-      <div class="biblestudy" id="biblestudy-2">
-        <div class="biblestudy-inner">
-          <div class="biblestudy-card">
-            <h3>Pointing out every gift from God</h3>
+      </details>
+      <details class="study">
+        <summary><span>Thankfulness</span><span class="plus">+</span></summary>
+        <div class="biblestudy-card">
+            <h3>Pointing out every gift and victory from God:</h3>
             <ul>
               <li>Challenge yourself to think of <em>all</em> the good you have. As much as you can list throughout the day.</li>
               <li>Gifts to everyone — <span class="ref" data-ref="Ecclesiastes 2:24-26">Ecclesiastes 2:24-26</span>, <span class="ref" data-ref="Ecclesiastes 3:9-13">3:9-13</span>, <span class="ref" data-ref="James 1:17">James 1:17</span></li>
@@ -505,21 +532,11 @@
               <li>Lift your attention to God - Isaiah 40:26, Psalm 123:1, Psalm 121:1-2</li>
             </ul>
           </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="verse" data-n="3">
-      <button class="verse-head" aria-expanded="false" aria-controls="biblestudy-3">
-        <span class="verse-text">
-          <p>Lift my head.<br>Loosen my tongue<br>To sing out of<br>All Your good! All Your glory!<br>Finally, my heart feels the sun.</p>
-        </span>
-        <span class="verse-toggle-label">Bible study<span class="verse-toggle-icon">+</span></span>
-      </button>
-      <div class="biblestudy" id="biblestudy-3">
-        <div class="biblestudy-inner">
-          <div class="biblestudy-card">
-            <h3>Praising God in the Bible</h3>
+      </details>
+      <details class="study">
+        <summary><span>Worship</span><span class="plus">+</span></summary>
+        <div class="biblestudy-card">
+            <h3>Learning to praise God from the Bible's examples:</h3>
             <ul>
               <li>Examples — <span class="ref" data-ref="Psalm 18-20, 23, 30:1-12, 33:3">Psalm ch.18-20, ch.23, 30:1-12, 33:3</span></li>
               <li>Book 4 of Psalms declares God the King of creation — <span class="ref" data-ref="Psalm 90-106">ch.90-106</span></li>
@@ -534,21 +551,11 @@
               <li>Now it's your turn to sing songs to praise God.</li>
             </ul>
           </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="verse" data-n="4">
-      <button class="verse-head" aria-expanded="false" aria-controls="biblestudy-4">
-        <span class="verse-text">
-          <p>Stand me up.<br>My mind now employ.<br>Stretch my creativity to demonstrate<br>Your <em>great Love</em> for those around me.<br>To love like Christ brings fullness of joy."</p>
-        </span>
-        <span class="verse-toggle-label">Bible study<span class="verse-toggle-icon">+</span></span>
-      </button>
-      <div class="biblestudy" id="biblestudy-4">
-        <div class="biblestudy-inner">
-          <div class="biblestudy-card">
-            <h3>Instruction from God on demonstrating His great love</h3>
+      </details>
+      <details class="study">
+        <summary><span>Loving Radically</span><span class="plus">+</span></summary>
+        <div class="biblestudy-card">
+            <h3>How God says to demonstrate His great love to your fellow man:</h3>
             <ul>
               <li>God calls His rescued followers to turn around and love as radically as He does. —
                 <span class="ref" data-ref="John 13:34-35">John 13:34-35</span>,
@@ -562,25 +569,19 @@
               </li>
             </ul>
           </div>
-        </div>
-      </div>
-    </article>
-
-  </section>
-
-  <section class="closing">
-    <div class="psalm">
-      <p class="ref-label"><span class="ref" data-ref="Psalm 16:11">Psalm 16:11</span></p>
-      <p class="verse">You make known to me the path of life; In Your presence there is fullness of joy&hellip;</p>
-    </div>
-
-    <details class="next-steps">
-      <summary><h2>Now it's your turn</h2></summary>
-      <ul>
-        <li>Repeat these truths to yourself every day. Sing them out every day. And every time you face the weight of dispair, fear, complaint, etc.</li>
+      </details>
+      <details class="study">
+        <summary><span>Final Tips</span><span class="plus">+</span></summary>
+        <div class="biblestudy-card">
+          <h3>Are you ready for your inner strength training?</h3>
+          <ul>
+        <li>Repeat these steps of meditation to build your faith in God (which will be your inner strength).</li>
+        <li>Repeat these truths to yourself every day. Sing them out every day. And every time you face the weight of despair, fear, complaint, etc.</li>
         <li>Talk with God. He desires good things for you and a healthy relationship with you.</li>
         <li>Fight with the tools God has provided us all to keep your faith &amp; mind strong. — <span class="ref" data-ref="Ephesians 6:10-20">Ephesians 6:10-20</span></li>
-      </ul>
+          </ul>
+        </div>
+      </details>
     </details>
   </section>
 
