@@ -403,12 +403,13 @@
   .web{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:0;}
   .web path{fill:none; stroke-width:1.1; transition:opacity .25s;}
   .has-active .web path{opacity:0.18;}
+  .web path.grow{stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw .65s ease-out forwards; animation-delay:var(--d, 0ms);}
   .threads path{stroke-width:2;}
 
   .studying .stanza:not(.revealed) .sn, .studying .study-final:not(.revealed) .sn{visibility:hidden;}
   .study-final{max-width:560px; margin:1rem auto 0;}
   .study-final .study-title, .study-final .study-heading{text-align:center;}
-  @keyframes burst{from{opacity:0; transform:translate(var(--dx,0px), var(--dy,0px)) scale(0.25);}}
+  @keyframes pop{from{opacity:0; transform:scale(0.6);}}
   @keyframes rise{from{opacity:0; transform:translateY(26px);}}
 
   /* Computer & tablet: constellation */
@@ -420,7 +421,10 @@
     .side-r .sn{margin-right:auto; max-width:330px;}
     .side-l .sn:nth-child(even){margin-right:1.4rem;}
     .side-r .sn:nth-child(odd){margin-left:1.4rem;}
-    .studying .revealed .sn{animation:burst .85s cubic-bezier(.17,.84,.3,1.12) backwards; animation-delay:calc(var(--i) * 70ms + 80ms);}
+    /* Lines draw out from the poem first; each card then appears at the end of its line. */
+    .side-l .sn{transform-origin:right center;}
+    .side-r .sn{transform-origin:left center;}
+    .studying .revealed .sn{animation:pop .5s cubic-bezier(.2,.8,.3,1.15) backwards; animation-delay:calc(var(--i) * 90ms + 600ms);}
   }
   @media (min-width:760px) and (max-width:979px){
     .verses.studying.wide{width:calc(100vw - 2rem); margin-left:calc(50% - 50vw + 1rem);}
@@ -555,18 +559,23 @@ window.KJV_URL = "kjv.json";</script>
     return "M" + sx2 + "," + sy2 + " Q" + gx + "," + sy2 + " " + gx + "," + (sy2 + 14*dir) +
            " L" + gx + "," + (ty2 - 10*dir) + " Q" + gx + "," + ty2 + " " + tx2 + "," + ty2;
   }
-  function web(st){
+  // Faint lines from every phrase to its cards. animate: draw them outward from the poem,
+  // each card's lines starting 90ms after the previous card's.
+  function web(st, animate){
     var svg = st.querySelector(".web"); if (!svg) return;
-    if (narrow() || !st.classList.contains("settled")){ svg.innerHTML = ""; return; }
+    if (narrow() || !st.classList.contains("revealed")){ svg.innerHTML = ""; return; }
     var box = svg.getBoundingClientRect(), html = "";
     st.querySelectorAll(".seg").forEach(function(seg){
       var t = seg.getAttribute("data-tags"), col = STUDY.lineColor(seg, 0.4);
       st.querySelectorAll(".sn").forEach(function(n){
         if ((" " + n.getAttribute("data-tags") + " ").indexOf(" " + t + " ") < 0) return;
-        html += '<path style="stroke:' + col + '" d="' + curve(seg.getBoundingClientRect(), n.getBoundingClientRect(), box, 0) + '"/>';
+        var delay = animate ? ";--d:" + (+n.style.getPropertyValue("--i") || 0) * 90 + "ms" : "";
+        html += '<path ' + (animate ? 'class="grow" ' : '') + 'style="stroke:' + col + delay + '" d="' +
+                curve(seg.getBoundingClientRect(), n.getBoundingClientRect(), box, 0) + '"/>';
       });
     });
     svg.innerHTML = html;
+    if (animate) svg.querySelectorAll("path").forEach(function(p){ p.style.setProperty("--len", Math.ceil(p.getTotalLength()) + 1); });
   }
 
   var litSrc = null, cur = null, ticking = false;
@@ -603,17 +612,14 @@ window.KJV_URL = "kjv.json";</script>
       return hover ? "Hover over a phrase in the prayer to see the study notes tied to it. Click to keep it lit."
                    : "Tap a phrase in the prayer to see the study notes tied to it.";
     },
-    layout: function(){ document.querySelectorAll(".stanza.prayer").forEach(web); },
+    layout: function(){
+      document.querySelectorAll(".stanza.prayer").forEach(function(st){
+        if (st.classList.contains("revealed") && !st.classList.contains("settled")) return; // still animating
+        web(st, false);
+      });
+    },
     onReveal: function(st){
-      var poem = st.querySelector(".poem");
-      if (poem && !narrow()){
-        var p = poem.getBoundingClientRect(), cx = p.left + p.width/2, cy = p.top + p.height/2;
-        st.querySelectorAll(".sn").forEach(function(n){
-          var r = n.getBoundingClientRect();
-          n.style.setProperty("--dx", (cx - (r.left + r.width/2)) * 0.85 + "px");
-          n.style.setProperty("--dy", (cy - (r.top + r.height/2)) * 0.85 + "px");
-        });
-      }
+      web(st, true);
       setTimeout(onScroll, 900);
     },
     onLight: function(src){ litSrc = src; STUDY.drawThreads(src, {path:curve, color:true}); },
@@ -822,7 +828,7 @@ window.KJV_URL = "kjv.json";</script>
     if (el.classList.contains("revealed")) return;
     el.classList.add("revealed");
     if (STUDY.onReveal) STUDY.onReveal(el);
-    setTimeout(function(){ el.classList.add("settled"); if (STUDY.layout) STUDY.layout(); }, 1600);
+    setTimeout(function(){ el.classList.add("settled"); if (STUDY.layout) STUDY.layout(); }, 2400);
   }
   function openStudy(){
     on = true;
