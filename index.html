@@ -105,7 +105,7 @@
     font-size:1.04rem;
     color:#3a3428;
   }
-  .blurb p:first-of-type::first-letter{
+  .blurb > p:first-of-type::first-letter{
     font-family:'Fraunces', serif;
     font-size:3.1rem;
     line-height:0.8;
@@ -114,6 +114,11 @@
     font-weight:500;
     color:var(--gold-4);
   }
+  .blurb .more{overflow:hidden; transition:height .5s ease;}
+  .read-more{display:inline-flex; align-items:center; gap:0.4rem; background:none; border:0; padding:0; margin:0 0 1.2rem; cursor:pointer; font:600 0.98rem 'Karla',sans-serif; color:var(--gold-4);}
+  .read-more:hover, .read-more:focus-visible{color:#a5731c;}
+  .read-more svg{width:14px; height:14px; transition:transform .3s;}
+  .read-more[aria-expanded="true"] svg{transform:rotate(180deg);}
   .blurb .sign{
     margin-top:1.8rem;
     font-family:'Fraunces', serif;
@@ -497,10 +502,37 @@
 
   <section class="blurb">
     <p>I wrote this poem during a postpartum low that lasted 10 months. I knew the Bible taught about joy during suffering, but I couldn't understand how to experience it.</p>
+    <div class="more" id="intro-more">
     <p>So I prayed for wisdom and truth about my suffering and joy. And I searched the Bible for the answers. I read those passages over and over. Some I even memorized. As I learned, I wrote this poem to easily speak these lessons back to myself in each moment of struggle. I always find that internalizing God's trustworthy truth, love, and hope proves to be transformative. My body, will, mind, loved ones, society may fail me; but my God says, "My grace is sufficient for you, for my power is made perfect in weakness" <span class="ref" data-ref="2 Corinthians 12:8-10">2 Corinthians 12:8-10</span> and "I am with you always, to the end of the age.” <span class="ref" data-ref="Matthew 28:19-20">Matthew 28:19-20</span></p>
     <p>God has taught me through studying His word that He both wants me to have great joy <span class="ref" data-ref="John 15:11">John 15:11</span> and also that I will not always be joyful in this life. Not even the teacher of contentment, the Apostle Paul, was always joyful <span class="ref" data-ref="Philippians 4:11-13">Philippians 4:11-13</span>, <span class="ref" data-ref="2 Corinthians 1:8">2 Corinthians 1:8</span>. The Bible often describes how God provides for and guides His children during those tough times.</p>
     <p>I've continued to walk this 4-step path each time I find myself unable to enjoy my life. Now I can face my weak times with much less draining spiral - more prepared, more assured, more at peace, more aware of the rich Hope I have inherited from Jesus' salvation. I can lean on what I learn from the Bible, and I can repeat this poem to myself to guide my heart and mind back down the path to joy.</p>
     <p>I pray this poem encourages you. Even more, I pray you read the Bible passages referenced so you, too, can be strengthened by God's good words.</p>
+    </div>
+    <button type="button" class="read-more" id="read-more" aria-expanded="true" aria-controls="intro-more" hidden><span>Show less</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <script>
+    // Intro starts collapsed when scripts run; without them the whole story stays visible.
+    (function(){
+      var more = document.getElementById("intro-more"), btn = document.getElementById("read-more"), label = btn.querySelector("span");
+      function set(open){ btn.setAttribute("aria-expanded", open); label.textContent = open ? "Show less" : "Read the rest of my story"; }
+      more.hidden = true; btn.hidden = false; set(false);
+      btn.addEventListener("click", function(){
+        var open = btn.getAttribute("aria-expanded") !== "true";
+        set(open);
+        if (open){
+          more.hidden = false; more.style.height = "0px";
+          var h = more.scrollHeight;
+          requestAnimationFrame(function(){ more.style.height = h + "px"; });
+          setTimeout(function(){ more.style.height = ""; }, 520);
+        } else {
+          more.style.height = more.scrollHeight + "px";
+          requestAnimationFrame(function(){ more.style.height = "0px"; });
+          setTimeout(function(){ more.hidden = true; more.style.height = ""; }, 500);
+          var top = document.querySelector(".blurb").getBoundingClientRect().top;
+          if (top < 0) window.scrollTo({top: window.scrollY + top - 20, behavior: "smooth"});
+        }
+      });
+    })();
+    </script>
     <p class="sign">— J. Ashley Carroll, <span class="ref" data-ref="Psalm 40">Psalm 40</span></p>
   </section>
 
